@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise for You</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --accent-color: #ff2a6d;
+            --secondary-color: #05d9e8;
+            --text-glow: 0 0 10px rgba(255, 42, 109, 0.8), 0 0 20px rgba(255, 42, 109, 0.5);
+            --neon-border: 0 0 15px rgba(5, 217, 232, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Container Transitions */
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease, transform 1s ease;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.9);
+        }
+
+        /* Stable LGBTQ+ Flag Background */
+        #intro-screen {
+            background: linear-gradient(
+                #E40303 0%, #E40303 16.6%,
+                #FF8C00 16.6%, #FF8C00 33.3%,
+                #FFED00 33.3%, #FFED00 50%,
+                #008026 50%, #008026 66.6%,
+                #24408E 66.6%, #24408E 83.3%,
+                #732982 83.3%, #732982 100%
+            );
+            position: relative;
+        }
+
+        #intro-screen::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 1;
+        }
+
+        #intro-screen > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .chat-bubble {
+            background: #202c33;
+            padding: 15px 25px;
+            border-radius: 20px;
+            border-bottom-left-radius: 5px;
+            margin-bottom: 20px;
+            max-width: 80%;
+            animation: slideUp 0.6s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .chat-text { color: #e9edef; font-size: 1.1rem; }
+        .eye-emoji { animation: blink 2s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .btn {
+            background: linear-gradient(45deg, var(--accent-color), #d4004a);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 42, 109, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover { transform: scale(1.05); }
+
+        /* Name Input Screen */
+        input {
+            background: transparent;
+            border: 2px solid #333;
+            border-radius: 10px;
+            padding: 15px 20px;
+            color: #fff;
+            font-size: 1.2rem;
+            outline: none;
+            width: 250px;
+            text-align: center;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input:focus { border-color: var(--secondary-color); box-shadow: var(--neon-border); }
+
+        /* Audio Prompt Overlay */
+        #audio-prompt { background: rgba(0, 0, 0, 0.95); z-index: 200; }
+        .prompt-box { background: #1a1a1a; padding: 30px; border-radius: 20px; border: 2px solid var(--secondary-color); box-shadow: var(--neon-border); }
+        .prompt-text { font-size: 1.2rem; margin-bottom: 25px; color: #fff; line-height: 1.5; }
+        .volume-icon { font-size: 3rem; margin-bottom: 15px; color: var(--secondary-color); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.7; } }
+
+        /* Birthday Screen Reveal */
+        #reveal-screen { background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%); overflow-y: auto; }
+
+        .praying-text {
+            font-size: 1.1rem;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+            font-weight: 400;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .birthday-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.2rem;
+            color: var(--accent-color);
+            text-shadow: var(--text-glow);
+            margin-bottom: 15px;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        .typing-container { font-size: 1.2rem; height: 1.5rem; margin-bottom: 15px; color: #aaa; font-style: italic; }
+
+        /* Image Gallery/Carousel */
+        .gallery-container {
+            width: 260px;
+            height: 340px;
+            margin: 10px auto;
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 4px solid var(--secondary-color);
+            box-shadow: 0 0 25px rgba(5, 217, 232, 0.3);
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 1.5s ease;
+        }
+
+        .gallery-container.show { opacity: 1; transform: scale(1); }
+
+        .gallery-img {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+
+        .gallery-img.active { opacity: 1; }
+
+        /* Message Card (Emotional Text) */
+        .message-card {
+            width: 95%;
+            max-width: 550px;
+            margin: 20px 0;
+            padding: 25px;
+            background: rgba(15, 15, 15, 0.9);
+            border-radius: 15px;
+            border: 2px solid var(--accent-color);
+            box-shadow: 0 0 30px rgba(255, 42, 109, 0.2), inset 0 0 15px rgba(255, 42, 109, 0.1);
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1.5s ease;
+        }
+
+        .message-card.show { opacity: 1; transform: translateY(0); }
+
+        .prayer-text {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #d0d0d0;
+            text-align: center;
+            font-weight: 300;
+        }
+
+        .miss-you-section {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .heart { color: #ff0000; font-size: 1.4rem; animation: heartbeat 1.2s infinite; }
+        @keyframes heartbeat { 0% { transform: scale(1); } 15% { transform: scale(1.3); } 30% { transform: scale(1); } 45% { transform: scale(1.15); } 60% { transform: scale(1); } }
+
+        /* Floating Balloon Styles */
+        .balloon { position: absolute; bottom: -150px; width: 50px; height: 70px; border-radius: 50% / 40% 40% 60% 60%; z-index: -1; animation: floatUp 10s ease-in infinite; filter: blur(0.5px); opacity: 0.8; }
+        @keyframes floatUp { 0% { transform: translateY(0) rotate(-10deg); opacity: 0; } 10% { opacity: 0.8; } 100% { transform: translateY(-130vh) rotate(10deg); opacity: 0; } }
+
+        #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
+
+        @media (max-width: 600px) {
+            .birthday-text { font-size: 2.2rem; }
+            .gallery-container { width: 220px; height: 280px; }
+            .prayer-text { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Intro (Pride Flag) -->
+    <div id="intro-screen" class="screen">
+        <div class="chat-bubble"><p class="chat-text">Someone sent you a surprise <span class="eye-emoji">👀</span></p></div>
+        <button class="btn" onclick="goToInput()">What is it?</button>
+    </div>
+
+    <!-- Name Input Screen -->
+    <div id="input-screen" class="screen hidden">
+        <h2 style="margin-bottom: 20px; color: var(--secondary-color); font-weight: 300;">Authentication Required</h2>
+        <input type="text" id="name-input" placeholder="Type Aryan..." autocomplete="off">
+        <button class="btn" onclick="checkName()" style="margin-top: 30px;">Reveal Surprise</button>
+    </div>
+
+    <!-- Earphone/Volume Prompt -->
+    <div id="audio-prompt" class="screen hidden">
+        <div class="prompt-box">
+            <div class="volume-icon">🔊🎧</div>
+            <p class="prompt-text">Earphone dalo aur volume full kro!<br>Behtar emotional experience ke liye.</p>
+            <button class="btn" onclick="confirmAudio()">Chalo, Start Karein!</button>
+        </div>
+    </div>
+
+    <!-- Final Surprise Screen -->
+    <div id="reveal-screen" class="screen hidden">
+        <div id="bheem-text" class="praying-text">Bheem is praying to God for you...</div>
+        <div class="typing-container" id="typewriter"></div>
+        <h1 id="birthday-msg" class="birthday-text">Happy Birthday Aryan 🎉❤️</h1>
+        
+        <!-- Galllery of Images -->
+        <div id="gallery" class="gallery-container">
+            <img src="aryan_sketch.png" class="gallery-img active" id="img1">
+            <img src="family.png" class="gallery-img" id="img2">
+            <img src="cake.png" class="gallery-img" id="img3">
+        </div>
+
+        <!-- Emotional Text Card -->
+        <div id="message-card" class="message-card">
+            <div id="emotional-msg" class="prayer-text"></div>
+            <div class="miss-you-section" id="miss-you-section">
+                <div style="font-size: 1.1rem; color: var(--accent-color); font-weight: 600;">Miss You Yaar...</div>
+                <div class="heart">❤️</div>
+            </div>
+        </div>
+
+        <div id="balloon-container"></div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Background Music -->
+    <audio id="bg-music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-17.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        const introScreen = document.getElementById('intro-screen');
+        const inputScreen = document.getElementById('input-screen');
+        const audioPrompt = document.getElementById('audio-prompt');
+        const revealScreen = document.getElementById('reveal-screen');
+        const bgMusic = document.getElementById('bg-music');
+        const nameInput = document.getElementById('name-input');
+        const typewriter = document.getElementById('typewriter');
+        const birthdayMsg = document.getElementById('birthday-msg');
+        const bheemText = document.getElementById('bheem-text');
+        const messageCard = document.getElementById('message-card');
+        const emotionalMsg = document.getElementById('emotional-msg');
+        const missYouSection = document.getElementById('miss-you-section');
+        const gallery = document.getElementById('gallery');
+        const images = [document.getElementById('img1'), document.getElementById('img2'), document.getElementById('img3')];
+
+        function goToInput() {
+            introScreen.style.opacity = '0';
+            setTimeout(() => {
+                introScreen.classList.add('hidden');
+                inputScreen.classList.remove('hidden');
+                nameInput.focus();
+            }, 1000);
+        }
+
+        function checkName() {
+            if (nameInput.value.trim().toLowerCase() === 'aryan') {
+                inputScreen.style.opacity = '0';
+                setTimeout(() => {
+                    inputScreen.classList.add('hidden');
+                    audioPrompt.classList.remove('hidden');
+                }, 1000);
+            } else {
+                nameInput.style.borderColor = 'red';
+                setTimeout(() => nameInput.style.borderColor = '', 1000);
+            }
+        }
+
+        function confirmAudio() {
+            audioPrompt.style.opacity = '0';
+            setTimeout(() => {
+                audioPrompt.classList.add('hidden');
+                revealScreen.classList.remove('hidden');
+                
+                // SKIPPING INTRO (Jumping to Vocal Part)
+                bgMusic.currentTime = 35; // Assuming singing starts around 35s
+                bgMusic.play().catch(e => console.log("Audio Error:", e));
+                
+                startFinalAnimation();
+            }, 1000);
+        }
+
+        function startFinalAnimation() {
+            const introMsg = "Initializing heartfelt wishes...";
+            let i = 0;
+            typewriter.innerHTML = "";
+            const interval = setInterval(() => {
+                if (i < introMsg.length) {
+                    typewriter.innerHTML += introMsg.charAt(i++);
+                } else {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        typewriter.style.opacity = "0";
+                        setTimeout(() => {
+                            typewriter.style.display = "none";
+                            bheemText.classList.add('visible');
+                            birthdayMsg.classList.add('visible');
+                            gallery.classList.add('show');
+                            triggerConfetti();
+                            createBalloons();
+                            
+                            // Image sequence loop
+                            let currentImg = 0;
+                            setInterval(() => {
+                                images[currentImg].classList.remove('active');
+                                currentImg = (currentImg + 1) % images.length;
+                                images[currentImg].classList.add('active');
+                            }, 5000);
+
+                            setTimeout(() => {
+                                messageCard.classList.add('show');
+                                typeEmotionalMessage();
+                            }, 2000);
+                        }, 500);
+                    }, 1000);
+                }
+            }, 50);
+        }
+
+        function typeEmotionalMessage() {
+            const prayerText = "Happy Birthday, Aaryan! 🎂\n\nBheem God se aapke liye ye duha mang raha hai ki aap hamesha huste muskuraate rahein aur aapki har wish poori ho. Tum jiyo hazaaron saal, yehi hai meri aarzoo! ✨ Aapke maa aur papa ke sapne aap poora karein aur hamesha khush rahein. Keep smiling forever! ❤️";
+            let index = 0;
+            const msgInterval = setInterval(() => {
+                if (index < prayerText.length) {
+                    emotionalMsg.innerHTML += (prayerText[index] === '\n' ? "<br>" : prayerText[index]);
+                    index++;
+                } else {
+                    clearInterval(msgInterval);
+                    setTimeout(() => missYouSection.style.opacity = "1", 1000);
+                }
+            }, 40);
+        }
+
+        function triggerConfetti() {
+            const end = Date.now() + 20000;
+            (function frame() {
+                confetti({
+                    particleCount: 4, angle: 60, spread: 60, origin: { x: 0 }, colors: ['#ff2a6d', '#05d9e8', '#ffffff']
+                });
+                confetti({
+                    particleCount: 4, angle: 120, spread: 60, origin: { x: 1 }, colors: ['#ff2a6d', '#05d9e8', '#ffffff']
+                });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+
+        function createBalloons() {
+            const container = document.getElementById('balloon-container');
+            const colors = ['#ff2a6d', '#05d9e8', '#ffdf00', '#7d41e1'];
+            for (let i = 0; i < 25; i++) {
+                setTimeout(() => {
+                    const b = document.createElement('div');
+                    b.className = 'balloon';
+                    b.style.left = Math.random() * 95 + 'vw';
+                    b.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    b.style.animationDuration = (Math.random() * 5 + 8) + 's';
+                    container.appendChild(b);
+                }, i * 300);
+            }
+        }
+    </script>
+</body>
+</html>
